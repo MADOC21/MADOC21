@@ -4,16 +4,17 @@ function NotificationBell({ unreadCount, onClick }) {
   return (
     <div
       className="notification-bell-container"
-      id="notificationBellReact" // Changed ID to avoid conflict if old static HTML is temporarily present
+      id="notificationBellReact"
       onClick={onClick}
       title="Notificaciones"
+      role="button"
     >
       <i className="fas fa-bell"></i>
       {unreadCount > 0 && (
         <span className="notification-count">{unreadCount}</span>
       )}
       {/* Basic styling for the component */}
-      <style jsx>{`
+      <style>{`
         .notification-bell-container {
           position: relative; /* For positioning the count badge */
           cursor: pointer;

@@ -10,6 +10,7 @@ import AllLoansHistoryTable from './components/Loans/AllLoansHistoryTable';
 import NotificationBell from './components/Notifications/NotificationBell';
 import NotificationCenter from './components/Notifications/NotificationCenter';
 import ConfigurationPanel from './components/Configuration/ConfigurationPanel';
+import StudyPractice from './components/Study/StudyPractice';
 import { LoanProvider } from './contexts/LoanContext';
 import { GastosProvider } from './contexts/GastosContext';
 import FormNuevoGasto from './components/Expenses/FormNuevoGasto'; // Added
@@ -21,16 +22,16 @@ const initialNotifications = [
   { id: 3, type: 'info', title: 'Nuevo Préstamo Creado', message: 'Se ha creado un nuevo préstamo para Carlos Reyes por $500.', timestamp: new Date(Date.now() - 172800000).toISOString(), read: false },
 ];
 
-// activeLoansData is removed as it will be managed by LoanContext
-
 function App() {
-  // sampleDebtors will also be derived from LoanContext later, but kept for now for DebtorProfiles
   const sampleDebtors = ['Elena Vasquez', 'Carlos Reyes', 'Sofia Castillo', 'Juan Rodriguez P.', 'Ana Maria Lopez Fernandez']; 
   
   const [notificationsData, setNotificationsData] = useState(initialNotifications);
   const [isNotificationCenterVisible, setNotificationCenterVisible] = useState(false);
   const [currentUserRole, setCurrentUserRole] = useState('admin');
   const [isConfigPanelVisible, setConfigPanelVisible] = useState(false);
+
+  // State to toggle between Dashboard and Study Practice
+  const [view, setView] = useState('dashboard'); // 'dashboard' or 'study'
 
   const unreadCount = notificationsData.filter(n => !n.read).length;
 
@@ -64,6 +65,9 @@ function App() {
     border: '1px solid #ccc',
     borderRadius: '5px',
     backgroundColor: '#f9f9f9',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center'
   };
 
   const buttonStyles = {
@@ -74,18 +78,43 @@ function App() {
     cursor: 'pointer',
   };
 
+  const viewButtonStyles = {
+    ...buttonStyles,
+    backgroundColor: '#3b82f6',
+    color: 'white',
+    fontWeight: 'bold',
+    border: 'none'
+  };
+
   return (
     <>
       <div style={roleSwitcherStyles}>
-        <strong>Current Role: {currentUserRole}</strong>
-        <button style={buttonStyles} onClick={() => setCurrentUserRole('admin')}>Set Admin</button>
-        <button style={buttonStyles} onClick={() => setCurrentUserRole('agent')}>Set Agent</button>
-        <button style={buttonStyles} onClick={() => setCurrentUserRole('supervisor')}>Set Supervisor</button>
-        {currentUserRole === 'admin' && (
-          <button style={buttonStyles} onClick={toggleConfigPanel}>
-            {isConfigPanelVisible ? 'Close Config' : 'Open Config Panel'}
-          </button>
-        )}
+        <div>
+          <strong>Current Role: {currentUserRole}</strong>
+          <button style={buttonStyles} onClick={() => setCurrentUserRole('admin')}>Set Admin</button>
+          <button style={buttonStyles} onClick={() => setCurrentUserRole('agent')}>Set Agent</button>
+          <button style={buttonStyles} onClick={() => setCurrentUserRole('supervisor')}>Set Supervisor</button>
+          {currentUserRole === 'admin' && (
+            <button style={buttonStyles} onClick={toggleConfigPanel}>
+              {isConfigPanelVisible ? 'Close Config' : 'Open Config Panel'}
+            </button>
+          )}
+        </div>
+
+        <div>
+           <button
+             style={view === 'dashboard' ? { ...viewButtonStyles, opacity: 0.5 } : viewButtonStyles}
+             onClick={() => setView('dashboard')}
+           >
+             📊 Dashboard
+           </button>
+           <button
+             style={view === 'study' ? { ...viewButtonStyles, opacity: 0.5 } : viewButtonStyles}
+             onClick={() => setView('study')}
+           >
+             🎓 Practicar Estudio
+           </button>
+        </div>
       </div>
       
       {isConfigPanelVisible && <ConfigurationPanel currentUserRole={currentUserRole} />}
@@ -103,28 +132,34 @@ function App() {
         onDeleteNotification={handleDeleteNotification}
       />
 
-      <SummaryCards currentUserRole={currentUserRole} />
-      <MonthlyPaymentsChart /> 
-      <LoanRegistrationForm currentUserRole={currentUserRole} />
-      <DebtorProfiles debtors={sampleDebtors} /> 
-      <ActiveLoansTable />
-      <AllLoansHistoryTable />
+      {view === 'dashboard' ? (
+        <>
+          <SummaryCards currentUserRole={currentUserRole} />
+          <MonthlyPaymentsChart />
+          <LoanRegistrationForm currentUserRole={currentUserRole} />
+          <DebtorProfiles debtors={sampleDebtors} />
+          <ActiveLoansTable />
+          <AllLoansHistoryTable />
 
-      {/* Expense Section */}
-      <div className="expense-section-container mt-8 p-4 border-t border-gray-200">
-        <h2 className="text-2xl font-semibold mb-4">Gestión de Gastos</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <FormNuevoGasto />
-          <GastosTable />
-        </div>
-      </div>
+          {/* Expense Section */}
+          <div className="expense-section-container mt-8 p-4 border-t border-gray-200">
+            <h2 className="text-2xl font-semibold mb-4">Gestión de Gastos</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormNuevoGasto />
+              <GastosTable />
+            </div>
+          </div>
+        </>
+      ) : (
+        <StudyPractice />
+      )}
     </>
   );
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <GastosProvider> {/* Wrap LoanProvider with GastosProvider */}
+    <GastosProvider>
       <LoanProvider>
         <App />
       </LoanProvider>
