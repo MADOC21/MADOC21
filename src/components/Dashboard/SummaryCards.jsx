@@ -20,7 +20,6 @@ function SummaryCards({ currentUserRole }) { // Added currentUserRole prop
         <div className="value" id="interesesPotencialesSummary">$0.00</div>
         <div className="change" id="interesesPotencialesChange">↑ 0% vs último mes</div>
       </div>
-      )}
       <div className="summary-card pagados">
         <div className="title"><i className="fas fa-check-circle"></i> Pagados</div>
         <div className="value" id="totalPagadoSummary">$0.00</div>

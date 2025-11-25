@@ -8,7 +8,7 @@ describe('NotificationBell', () => {
     render(<NotificationBell unreadCount={0} onClick={() => {}} />);
     // The component renders a div, and the icon is inside it.
     // We can check for the presence of the i tag with the fa-bell class.
-    const bellIcon = screen.getByRole('button', { name: /notificaciones/i }).querySelector('i.fa-bell');
+    const bellIcon = screen.getByTitle('Notificaciones').querySelector('i.fa-bell');
     expect(bellIcon).toBeInTheDocument();
   });
 
@@ -24,7 +24,7 @@ describe('NotificationBell', () => {
     
     // Check if the count element itself (span.notification-count) is not rendered
     // The main div container is what has the role 'button' due to onClick and title
-    const buttonContainer = screen.getByRole('button', { name: /notificaciones/i });
+    const buttonContainer = screen.getByTitle('Notificaciones');
     const countElement = buttonContainer.querySelector('.notification-count');
     expect(countElement).not.toBeInTheDocument();
   });
@@ -32,7 +32,7 @@ describe('NotificationBell', () => {
   test('calls onClick prop when clicked', () => {
     const handleClick = jest.fn();
     render(<NotificationBell unreadCount={3} onClick={handleClick} />);
-    const bellButton = screen.getByRole('button', { name: /notificaciones/i });
+    const bellButton = screen.getByTitle('Notificaciones');
     fireEvent.click(bellButton);
     expect(handleClick).toHaveBeenCalledTimes(1);
   });

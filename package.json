@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/MADOC21/MADOC21#readme",
   "dependencies": {
+    "@tailwindcss/postcss": "^4.1.17",
     "chart.js": "^4.4.9",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
